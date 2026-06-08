@@ -1,0 +1,63 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+}
+
+model Visitor {
+  id            Int      @id @default(autoincrement())
+  uuid          String   @unique
+  firstSeenAt   DateTime @default(now()) @map("first_seen_at")
+  lastSeenAt    DateTime @default(now()) @map("last_seen_at")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @default(now()) @map("updated_at")
+
+  contacts       Contact[]
+  calculatorRuns CalculatorRun[]
+
+  @@map("visitors")
+}
+
+model Contact {
+  id                      Int       @id @default(autoincrement())
+  visitorId               Int?      @map("visitor_id")
+  fullName                String?   @map("full_name")
+  email                   String    @unique
+  source                  String?
+  acceptedTerms           Boolean?  @map("accepted_terms")
+  acceptedTermsAt         DateTime? @map("accepted_terms_at")
+  acceptedPrivacyPolicy   Boolean?  @map("accepted_privacy_policy")
+  acceptedPrivacyPolicyAt DateTime? @map("accepted_privacy_policy_at")
+  createdAt               DateTime  @default(now()) @map("created_at")
+  updatedAt               DateTime  @default(now()) @map("updated_at")
+
+  visitor   Visitor? @relation(fields: [visitorId], references: [id])
+
+  @@map("contacts")
+}
+
+model CalculatorRun {
+  id        Int     @id @default(autoincrement())
+  visitorId Int     @map("visitor_id")
+  answers   Json
+  score     Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  visitor   Visitor @relation(fields: [visitorId], references: [id])
+
+  @@map("calculator_runs")
+}
+
+model Admin {
+  id            Int      @id @default(autoincrement())
+  username      String   @unique
+  active        Boolean  @default(false)
+  password      String
+  approvalToken String?  @unique @map("approval_token")
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  @@map("admins")
+}
